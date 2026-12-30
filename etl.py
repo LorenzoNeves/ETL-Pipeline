@@ -1,21 +1,21 @@
 import sqlite3
 import pandas as pd
 
-def extrair():
-    return pd.read_csv("vendas.csv")
+def extract():
+    return pd.read_csv("sales.csv")
 
-def transformar(df):
+def transform(df):
     df = df.drop_duplicates()
-    df = df.dropna(subset=["quantidade", "preco"])
-    df["total"] = df["quantidade"] * df["preco"]
+    df = df.dropna(subset=["quantity", "price"])
+    df["total"] = df["quantity"] * df["price"]
     return df
 
-def carregar(df):
-    conexao = sqlite3.connect("vendas.db")
-    df.to_sql("vendas", conexao, if_exists="replace", index=False)
-    conexao.close()
+def load(df):
+    connection = sqlite3.connect("sales.db")
+    df.to_sql("sales", connection, if_exists="replace", index=False)
+    connection.close()
 
-dados = extrair()
-dados = transformar(dados)
-carregar(dados)
-print(dados)
+data = extract()
+data = transform(data)
+load(data)
+print(data)
