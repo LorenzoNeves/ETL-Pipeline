@@ -3,8 +3,6 @@ import os
 import pandas as pd
 from sqlalchemy import create_engine
 
-# Where the database is. Set DATABASE_URL to use another one,
-# and never write a password in this file.
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg:///sales")
 
 def extract():
