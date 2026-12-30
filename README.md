@@ -6,17 +6,30 @@ A simple ETL (Extract, Transform, Load) pipeline in Python that cleans sales dat
 
 1. **Extract:** reads the raw sales data from `sales.csv`.
 2. **Transform:** removes duplicate rows and rows with no quantity or price, then calculates the `total` of each sale.
-3. **Load:** saves the clean data to the `sales` table in a PostgreSQL database.
+3. **Load:** saves the clean data to the `sales` table in a PostgreSQL database. Each run replaces the whole table, so rows are never duplicated.
+
+## Set up PostgreSQL
+
+You need a running PostgreSQL server. Do these steps only once, on Linux.
+
+1. Create a PostgreSQL user with the same name as your system user, so you can connect without a password:
+
+   ```bash
+   sudo -u postgres createuser --createdb "$USER"
+   ```
+
+2. Create the database:
+
+   ```bash
+   createdb sales
+   ```
 
 ## How to run
 
-You need [uv](https://docs.astral.sh/uv/) and a running PostgreSQL server, with a user that has the same name as your system user.
+You need [uv](https://docs.astral.sh/uv/), which installs the Python libraries for you:
 
-Create the database (only once):
-
-```bash
-createdb sales
-```
+- `pandas` reads and cleans the data.
+- `sqlalchemy` and `psycopg` connect Python to PostgreSQL.
 
 Run the pipeline:
 
@@ -27,7 +40,15 @@ uv run python etl.py
 See the result:
 
 ```bash
-psql sales -c "SELECT * FROM sales LIMIT 5;"
+psql sales -c "SELECT product, SUM(total) FROM sales GROUP BY product ORDER BY 2 DESC;"
 ```
 
-To use another database, set the `DATABASE_URL` environment variable. Never commit passwords.
+## Use another database
+
+By default, the pipeline connects to the local `sales` database. To use another one, set the `DATABASE_URL` environment variable:
+
+```bash
+export DATABASE_URL="postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE"
+```
+
+Never commit passwords.
